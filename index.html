@@ -53,6 +53,8 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
 #stage dialog::backdrop { background: #0c0819e8; }
 #stage dialog h2 { margin: 0; }
 #video { width: 100%; max-height: 63dvh; aspect-ratio: 16 / 9; border: 0; margin-top: 1rem; }
+#localFiles { width: auto; max-width: 100%; }
+#localPlayer { width: 100%; max-height: 60dvh; margin-top: 1rem; }
 #timings { display: grid; gap: .5em; }
 .timing-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .7em; }
 .timing-row input { width: 5em; }
@@ -142,11 +144,17 @@ Noize MC — Из окна
     <div class="dialog-bar"><h2 id="clipTitle"></h2><button type="button" id="closeClip">Закрыть</button></div>
     <p id="clipHint" hidden></p>
     <iframe id="video" title="Фрагмент песни" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <p><a id="watch" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a></p>
+    <video id="localPlayer" controls playsinline hidden></video>
+    <p id="playbackStatus" role="status"></p>
+    <div class="dialog-bar"><a id="watch" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button type="button" id="markPlayed">Отметить сыгранной</button></div>
   </dialog>
   <dialog id="setupDialog">
     <div class="dialog-bar"><h2>Начало фрагментов</h2><button type="button" id="closeSetup">Готово</button></div>
     <p>Укажи секунду припева или кульминации для выбранного видео. Настройки сохраняются в этом браузере. Длительность фрагмента — 30 секунд.</p>
+    <p><label for="localFiles">Файлы для игры без рекламы</label>
+    <input id="localFiles" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.ogg,.webm">
+    Назови файлы по номеру ноты: 01.mp3, 02.mp4 и т. д. Файлы открываются только в этом браузере.</p>
+    <p id="fileStatus" role="status"></p>
     <div id="timings"></div>
   </dialog>
 </section>
@@ -236,6 +244,12 @@ function initializeStage() {
   const clip = document.querySelector('#clipDialog');
   const setup = document.querySelector('#setupDialog');
   const video = document.querySelector('#video');
+  const localPlayer = document.querySelector('#localPlayer');
+  const playbackStatus = document.querySelector('#playbackStatus');
+  const localFiles = new Map();
+  let localUrl;
+  let activeTrack = null;
+  let endAt = 0;
   const played = new Set();
   let selected = null;
   let rolling = false;
@@ -302,23 +316,71 @@ function initializeStage() {
   function openClip(index) {
     if (rolling) return;
     const [name, id] = tracks[index];
+    const file = localFiles.get(index);
+    activeTrack = index;
     const configured = Number.isInteger(starts[id]) && starts[id] >= 0;
     const start = configured ? starts[id] : 0;
     const hint = document.querySelector('#clipHint');
     document.querySelector('#clipTitle').textContent = name;
-    hint.textContent = 'Для этой песни ещё не указана секунда припева. Фрагмент начинается с начала видео.';
+    hint.textContent = 'Для этой песни ещё не указана секунда припева. Фрагмент начинается с начала файла или видео.';
     hint.hidden = configured;
     document.querySelector('#watch').href = 'https://www.youtube.com/watch?v=' + id + '&t=' + start + 's';
-    const params = new URLSearchParams({start, end: start + 30, autoplay: 1, playsinline: 1});
-    video.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
-    played.add(index);
-    if (selected === null || selected === index) {
-      selected = null;
-      number.textContent = index + 1;
-    }
-    render();
+    document.querySelector('#markPlayed').disabled = played.has(index);
+    playbackStatus.textContent = file ? '' : 'YouTube может показать рекламу. Отметь песню сыгранной после фрагмента.';
+    localPlayer.hidden = !file;
+    video.hidden = Boolean(file);
     clip.showModal();
+    if (file) {
+      localUrl = URL.createObjectURL(file);
+      endAt = start + 30;
+      localPlayer.onloadedmetadata = () => {
+        if (start >= localPlayer.duration) {
+          playbackStatus.textContent = 'Таймкод выходит за пределы файла. Проверь «Настроить фрагменты».';
+          return;
+        }
+        localPlayer.currentTime = start;
+        localPlayer.play().catch(() => {
+          playbackStatus.textContent = 'Нажми «Воспроизвести» в плеере.';
+        });
+      };
+      localPlayer.src = localUrl;
+    } else {
+      const params = new URLSearchParams({start, end: start + 30, autoplay: 1, playsinline: 1});
+      video.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
+    }
   }
+
+  function markPlayed() {
+    if (activeTrack === null) return;
+    played.add(activeTrack);
+    if (selected === null || selected === activeTrack) {
+      selected = null;
+      number.textContent = activeTrack + 1;
+    }
+    clip.close();
+    render();
+  }
+
+  document.querySelector('#markPlayed').addEventListener('click', markPlayed);
+  localPlayer.addEventListener('timeupdate', () => {
+    if (localUrl && localPlayer.currentTime >= endAt) markPlayed();
+  });
+  localPlayer.addEventListener('ended', () => {
+    if (localUrl) markPlayed();
+  });
+  localPlayer.addEventListener('error', () => {
+    if (localUrl) playbackStatus.textContent = 'Не удалось открыть файл. Попробуй MP3 или MP4.';
+  });
+  document.querySelector('#localFiles').addEventListener('change', event => {
+    localFiles.clear();
+    for (const file of event.target.files) {
+      const match = file.name.match(/^(\d+)\.[^.]+$/);
+      if (!match) continue;
+      const index = Number(match[1]) - 1;
+      if (index >= 0 && index < tracks.length) localFiles.set(index, file);
+    }
+    document.querySelector('#fileStatus').textContent = 'Подключено файлов: ' + localFiles.size + ' из ' + tracks.length + '. Остальные ноты открывают YouTube.';
+  });
 
   const timings = document.querySelector('#timings');
   tracks.forEach(([name, id, karaokeId], index) => {
@@ -356,7 +418,18 @@ function initializeStage() {
 
   drawButton.addEventListener('click', draw);
   document.querySelector('#closeClip').addEventListener('click', () => clip.close());
-  clip.addEventListener('close', () => video.removeAttribute('src'));
+  clip.addEventListener('close', () => {
+    activeTrack = null;
+    video.removeAttribute('src');
+    localPlayer.onloadedmetadata = null;
+    if (localUrl) {
+      localPlayer.pause();
+      localPlayer.removeAttribute('src');
+      localPlayer.load();
+      URL.revokeObjectURL(localUrl);
+      localUrl = undefined;
+    }
+  });
   document.querySelector('#configure').addEventListener('click', () => setup.showModal());
   document.querySelector('#closeSetup').addEventListener('click', () => setup.close());
   document.querySelector('#restart').addEventListener('click', () => {
