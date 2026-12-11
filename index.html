@@ -33,6 +33,7 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
 #stage button { margin: 0; color: inherit; border: 1px solid #aa879e; border-radius: 12px; background: #28182f; }
 #stage a { color: #ffdd9e; }
 .stage-top, .stage-bottom, .dialog-bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.dialog-bar { flex-wrap: wrap; }
 .stage-bottom { margin-top: 1.2rem; flex-wrap: wrap; }
 .draw-panel { display: flex; align-items: center; gap: clamp(12px, 4vw, 38px); margin-block: 1rem; }
 #number { display: grid; place-items: center; width: clamp(86px, 16vw, 148px); aspect-ratio: 1; border-radius: 50%; border: 2px solid #e4a95c; box-shadow: 0 0 32px #ffa75835, inset 0 0 22px #ffa75833; flex: none; font: bold clamp(2.4rem, 7vw, 5.6rem)/1 Georgia, serif; color: #ffdd9e; font-variant-numeric: tabular-nums; }
@@ -47,6 +48,7 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
 #stage .note:hover:not(:disabled), #stage .note.rolling { border-color: #ffdd9e; background: #58345d; }
 #stage .note.selected { color: #301626; background: #ffd180; border-color: #ffe6b1; box-shadow: 0 0 24px #ffc4758a; }
 #stage .note.selected span { color: #60334d; }
+#stage .note.skipped { opacity: .53; border-style: dashed; }
 #stage .note.played { opacity: .33; background: #211e31; }
 #stage :focus-visible { outline: 3px solid #fff3e1; outline-offset: 3px; }
 #stage dialog { color: #fff3e1; background: #21162e; border: 1px solid #aa879e; border-radius: 18px; width: min(94vw, 900px); max-height: 92dvh; padding: clamp(12px, 3vw, 26px); }
@@ -146,7 +148,7 @@ Noize MC — Из окна
     <iframe id="video" title="Фрагмент песни" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <video id="localPlayer" controls playsinline hidden></video>
     <p id="playbackStatus" role="status"></p>
-    <div class="dialog-bar"><a id="watch" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button type="button" id="markPlayed">Отметить сыгранной</button></div>
+    <div class="dialog-bar"><a id="watch" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button type="button" id="skipTrack">Пропустить ноту</button><button type="button" id="markPlayed">Отметить сыгранной</button></div>
   </dialog>
   <dialog id="setupDialog">
     <div class="dialog-bar"><h2>Начало фрагментов</h2><button type="button" id="closeSetup">Готово</button></div>
@@ -228,9 +230,8 @@ form.addEventListener('input', () => {
 });
 printButton.addEventListener('click', () => window.print());
 form.requestSubmit();
-const tracks = [["Rammstein — Deutschland","NeQM1c-XCDc","hB7jYAhY0X0"],["Noize MC — Светлая полоса","ZmjbWNiQ6OI"],["Банд’Эрос — Про красивую жизнь","a2ENRguEy-g"],["50 Cent — In Da Club","iFhRgDLWS8A"],["50 Cent, Snoop Dogg — P.I.M.P. (Snoop Dogg Remix)","mOcXwT4JRrs"],["Рушана — Теряюсь","xOivmt5EKFk"],["Леонид Агутин, DJ DANI WOO — Остров (Remix)","pPZK5uGNV5Q"],["Братья Грим — Кустурица","V9JPEkNV6sU"],["ABBA — Dancing Queen","xFrGuyw1V8s"],["Високосный год — Тихий огонек","4lHuosLvfEY"],["fun., Janelle Monáe — We Are Young","f_K_0SNaRk0"],["Муслим Магомаев, Олег Табаков — Серенада Трубадура","j_0ljsxop-g"],["Alphaville — Forever Young","FQ5vkgYPuJY"],["Daft Punk, Pharrell Williams, Nile Rodgers — Get Lucky (Radio Edit)","G1BtknM1N3A"],["Meshuggah — Demiurge","1DtDTj_4D_Q"],["ZOLOTO — непроизошло","wS9OoAeRgvE"],["By Индия — спектакль","OYOqsBRq6uA"],["МАЯК X — Украсть тебя","fplLSQrxGak"],["AC/DC — Highway to Hell","l482T0yNkeo"],["Валерий Меладзе — Текила-любовь","DA0zoBar_5I"],["Татьяна Буланова — Ясный мой свет","qg9rQ9Hz2yw"],["Монеточка — Нимфоманка","uha0fZGu-54"],["Дискотека Авария — Новогодняя","xviBEvbxgZ0"],["Нина Бродская — Звенит январская вьюга","tkIIRHnwQIc"],["Brenda Lee — Rockin’ Around the Christmas Tree","TFsZy9t-qDc"],["Лариса Долина — Три белых коня (из «Чародеев»)","Scp3d1nGwxA"],["Инна Маликова & Новые Самоцветы — Синий иней","HgNgPiG27qM"],["Эдуард Хиль — Зима","kCNdqgf_JC8"],["Валерий Сюткин, Light Jazz — А снег идёт","YWSA4ukoRkw"],["José Feliciano — Feliz Navidad","N8NcQzMQN_U"],["Людмила Гурченко — Пять минут","jH8HCdDcRjI","fFljkKrryD4"],["АИГЕЛ — Татарин","yQR_NLeXKtw"],["Смысловые Галлюцинации — Вечно молодой","go7_y20BE_M"],["Britney Spears — Toxic","LOZuxwVk7TU"],["Rihanna, JAY-Z — Umbrella","x_GqgW94eSg"],["Destiny’s Child — Survivor","Wmc8bQoL-J0"],["Queen — Don’t Stop Me Now (Remastered 2011)","oZN10yaHYyE"],["Мурат Насыров — Мальчик хочет в Тамбов","AA7LF2GjHMo"],["ABBA — Gimme! Gimme! Gimme! (A Man After Midnight)","txS8jis3hr4"],["ABBA — Voulez-Vous","0X2mn7Sk9lQ"],["Ray Charles — Hit the Road Jack","uSiHqxgE2d0"],["МакSим — Знаешь ли ты","Q8WJz-DmPVg"],["МакSим — Ветром стать","rtXg73r7eyE"],["t.A.T.u. — Я сошла с ума","dauqJKm5AL0"],["Корни — Ты узнаешь её","du-zWWpnZSw"],["Корни — 25-й этаж","2mo4FmxIac4"],["Quest Pistols — Ты так красива","fPUR9TFt7_M"],["Звери — До скорой встречи!","DF6W1XD25Dc"],["Город 312 — Останусь","4tVriTuoll8"],["Винтаж — Ева","oDSuwebHbKo"],["Земфира — ромашки","i5PA9DQMIPY"],["Валерий Меладзе — Иностранец","1v0nzSPDjkc"],["Noize MC — Грабли","UKxfpyYbh_4"],["Noize MC — Из окна","m0Ok9IBtG8Y"],["Би-2 — Скользкие улицы","z33pkvcbp2I"],["Би-2 — Молитва","xlL-j0AqT8s"]];
+const tracks = [["Rammstein — Deutschland","NeQM1c-XCDc","hB7jYAhY0X0"],["Noize MC — Светлая полоса","ZmjbWNiQ6OI"],["Банд’Эрос — Про красивую жизнь","a2ENRguEy-g"],["50 Cent — In Da Club","5qm8PH4xAss"],["50 Cent, Snoop Dogg — P.I.M.P. (Snoop Dogg Remix)","mOcXwT4JRrs"],["Рушана — Теряюсь","xOivmt5EKFk"],["Леонид Агутин, DJ DANI WOO — Остров (Remix)","pPZK5uGNV5Q"],["Братья Грим — Кустурица","V9JPEkNV6sU"],["ABBA — Dancing Queen","xFrGuyw1V8s"],["Високосный год — Тихий огонек","4lHuosLvfEY"],["fun., Janelle Monáe — We Are Young","f_K_0SNaRk0"],["Муслим Магомаев, Олег Табаков — Серенада Трубадура","j_0ljsxop-g"],["Alphaville — Forever Young","FQ5vkgYPuJY"],["Daft Punk, Pharrell Williams, Nile Rodgers — Get Lucky (Radio Edit)","G1BtknM1N3A"],["Meshuggah — Demiurge","1DtDTj_4D_Q"],["ZOLOTO — непроизошло","wS9OoAeRgvE"],["By Индия — спектакль","OYOqsBRq6uA"],["МАЯК X — Украсть тебя","fplLSQrxGak"],["AC/DC — Highway to Hell","l482T0yNkeo"],["Валерий Меладзе — Текила-любовь","DA0zoBar_5I"],["Татьяна Буланова — Ясный мой свет","qg9rQ9Hz2yw"],["Монеточка — Нимфоманка","uha0fZGu-54"],["Дискотека Авария — Новогодняя","xviBEvbxgZ0"],["Нина Бродская — Звенит январская вьюга","tkIIRHnwQIc"],["Brenda Lee — Rockin’ Around the Christmas Tree","TFsZy9t-qDc"],["Лариса Долина — Три белых коня (из «Чародеев»)","Scp3d1nGwxA"],["Инна Маликова & Новые Самоцветы — Синий иней","HgNgPiG27qM"],["Эдуард Хиль — Зима","kCNdqgf_JC8"],["Валерий Сюткин, Light Jazz — А снег идёт","YWSA4ukoRkw"],["José Feliciano — Feliz Navidad","N8NcQzMQN_U"],["Людмила Гурченко — Пять минут","jH8HCdDcRjI","fFljkKrryD4"],["АИГЕЛ — Татарин","yQR_NLeXKtw"],["Смысловые Галлюцинации — Вечно молодой","go7_y20BE_M"],["Britney Spears — Toxic","LOZuxwVk7TU"],["Rihanna, JAY-Z — Umbrella","x_GqgW94eSg"],["Destiny’s Child — Survivor","Wmc8bQoL-J0"],["Queen — Don’t Stop Me Now (Remastered 2011)","oZN10yaHYyE"],["Мурат Насыров — Мальчик хочет в Тамбов","AA7LF2GjHMo"],["ABBA — Gimme! Gimme! Gimme! (A Man After Midnight)","txS8jis3hr4"],["ABBA — Voulez-Vous","0X2mn7Sk9lQ"],["Ray Charles — Hit the Road Jack","uSiHqxgE2d0"],["МакSим — Знаешь ли ты","Q8WJz-DmPVg"],["МакSим — Ветром стать","rtXg73r7eyE"],["t.A.T.u. — Я сошла с ума","dauqJKm5AL0"],["Корни — Ты узнаешь её","du-zWWpnZSw"],["Корни — 25-й этаж","2mo4FmxIac4"],["Quest Pistols — Ты так красива","fPUR9TFt7_M"],["Звери — До скорой встречи!","DF6W1XD25Dc"],["Город 312 — Останусь","4tVriTuoll8"],["Винтаж — Ева","oDSuwebHbKo"],["Земфира — ромашки","i5PA9DQMIPY"],["Валерий Меладзе — Иностранец","1v0nzSPDjkc"],["Noize MC — Грабли","UKxfpyYbh_4"],["Noize MC — Из окна","m0Ok9IBtG8Y"],["Би-2 — Скользкие улицы","z33pkvcbp2I"],["Би-2 — Молитва","xlL-j0AqT8s"]];
 const suggestedStarts = {
-  "iFhRgDLWS8A": 5,
   "mOcXwT4JRrs": 3,
   "xFrGuyw1V8s": 87,
   "f_K_0SNaRk0": 48,
@@ -271,6 +272,7 @@ function initializeStage() {
   let activeTrack = null;
   let endAt = 0;
   const played = new Set();
+  const skipped = new Set();
   let selected = null;
   let rolling = false;
   let starts = {};
@@ -292,18 +294,20 @@ function initializeStage() {
   function render() {
     notes.forEach((note, index) => {
       const used = played.has(index);
+      const omitted = skipped.has(index);
       note.classList.toggle('played', used);
+      note.classList.toggle('skipped', omitted);
       note.classList.toggle('selected', selected === index && !used);
       note.disabled = rolling;
-      note.setAttribute('aria-label', 'Нота ' + (index + 1) + (used ? ', сыграна, повторить' : ''));
+      note.setAttribute('aria-label', 'Нота ' + (index + 1) + (used ? ', сыграна, повторить' : omitted ? ', пропущена, повторить' : ''));
     });
-    drawButton.disabled = rolling || played.size === tracks.length || selected !== null;
-    const count = 'Сыграно ' + played.size + ' из ' + tracks.length + '.';
+    drawButton.disabled = rolling || played.size + skipped.size === tracks.length || selected !== null;
+    const count = 'Сыграно ' + played.size + ' из ' + tracks.length + '.' + (skipped.size ? ' Пропущено: ' + skipped.size + '.' : '');
     status.textContent = selected === null ? count : count + ' Открой ноту ' + (selected + 1) + '.';
   }
 
   function draw() {
-    const remaining = tracks.map((_, index) => index).filter(index => !played.has(index));
+    const remaining = tracks.map((_, index) => index).filter(index => !played.has(index) && !skipped.has(index));
     if (rolling || selected !== null || !remaining.length) return;
     const choose = () => remaining[Math.floor(Math.random() * remaining.length)];
     const winner = choose();
@@ -351,6 +355,7 @@ function initializeStage() {
     hint.hidden = configured;
     document.querySelector('#watch').href = 'https://www.youtube.com/watch?v=' + id + '&t=' + start + 's';
     document.querySelector('#markPlayed').disabled = played.has(index);
+    document.querySelector('#skipTrack').hidden = played.has(index) || skipped.has(index);
     playbackStatus.textContent = file ? '' : 'YouTube может показать рекламу. Отметь песню сыгранной после фрагмента.';
     localPlayer.hidden = !file;
     video.hidden = Boolean(file);
@@ -377,6 +382,7 @@ function initializeStage() {
 
   function markPlayed() {
     if (activeTrack === null) return;
+    skipped.delete(activeTrack);
     played.add(activeTrack);
     if (selected === null || selected === activeTrack) {
       selected = null;
@@ -387,6 +393,16 @@ function initializeStage() {
   }
 
   document.querySelector('#markPlayed').addEventListener('click', markPlayed);
+  document.querySelector('#skipTrack').addEventListener('click', () => {
+    if (activeTrack === null || played.has(activeTrack)) return;
+    skipped.add(activeTrack);
+    if (selected === activeTrack) {
+      selected = null;
+      number.textContent = '♪';
+    }
+    clip.close();
+    render();
+  });
   localPlayer.addEventListener('timeupdate', () => {
     if (localUrl && localPlayer.currentTime >= endAt) markPlayed();
   });
@@ -461,6 +477,7 @@ function initializeStage() {
   document.querySelector('#restart').addEventListener('click', () => {
     if (rolling || !confirm('Начать заново и снова открыть все ноты?')) return;
     played.clear();
+    skipped.clear();
     selected = null;
     number.textContent = '♪';
     number.classList.remove('landed');
