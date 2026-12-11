@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогоднее музыкальное лото</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9eee9; color: #173c31; font: 16px system-ui, sans-serif; }
+main { max-width: 800px; margin: auto; padding: 24px; }
+h1, h2 { font-family: Georgia, serif; }
+label, textarea { display: block; }
+textarea { width: 100%; margin: 8px 0 16px; }
+input, textarea, button { font: inherit; }
+input { width: 5em; }
+button { cursor: pointer; margin: 12px 8px 0 0; padding: 8px 16px; }
+.card { margin-top: 20px; padding: 20px; background: white; border: 2px solid currentColor; }
+.card h2 { margin: 0 0 4px; }
+.card p { margin: 0 0 12px; }
+ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid; border-left: 1px solid; }
+li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-right: 1px solid; border-bottom: 1px solid; text-align: center; overflow-wrap: anywhere; }
+@page { size: A4 portrait; margin: 12mm; }
+@media (max-width: 500px) { main { padding: 12px; } .card { padding: 8px; } li { font-size: 13px; } }
+@media print {
+  body { background: white; color: black; }
+  main { max-width: none; padding: 0; }
+  header, form { display: none; }
+  .card { break-inside: avoid; margin: 0 0 6mm; padding: 4mm; }
+  li { min-height: 20mm; font-size: 10pt; }
+}
+</style>
+<main>
+  <header><h1>Новогоднее музыкальное лото</h1></header>
+  <form>
+    <label for="songs">Песни, по одной на строку (минимум 16 разных)</label>
+    <textarea id="songs" rows="8" required>ABBA — Happy New Year
+Wham! — Last Christmas
+Mariah Carey — All I Want for Christmas Is You
+Bobby Helms — Jingle Bell Rock
+Brenda Lee — Rockin’ Around the Christmas Tree
+Dean Martin — Let It Snow! Let It Snow! Let It Snow!
+Frank Sinatra — Jingle Bells
+José Feliciano — Feliz Navidad
+Chris Rea — Driving Home for Christmas
+Kelly Clarkson — Underneath the Tree
+Sia — Snowman
+Ariana Grande — Santa Tell Me
+The Ronettes — Sleigh Ride
+Andy Williams — It’s the Most Wonderful Time of the Year
+John Lennon &amp; Yoko Ono — Happy Xmas (War Is Over)
+Elton John — Step Into Christmas
+Paul McCartney — Wonderful Christmastime
+Darlene Love — Christmas (Baby Please Come Home)
+Kylie Minogue — Santa Baby
+Michael Bublé — It’s Beginning to Look a Lot Like Christmas</textarea>
+    <label>Число карточек <input id="count" type="number" min="1" max="100" value="8" required></label>
+    <button>Сгенерировать</button><button type="button" id="print" disabled>Печать / PDF</button>
+    <p id="status" role="status"></p>
+  </form>
+  <section id="cards" aria-label="Карточки"></section>
+</main>
+<script>
+const form = document.querySelector('form');
+const songsInput = document.querySelector('#songs');
+const countInput = document.querySelector('#count');
+const cards = document.querySelector('#cards');
+const status = document.querySelector('#status');
+const printButton = document.querySelector('#print');
+
+function draw(songs) {
+  const pool = songs.slice();
+  for (let index = 0; index < 16; index++) {
+    const pick = index + Math.floor(Math.random() * (pool.length - index));
+    [pool[index], pool[pick]] = [pool[pick], pool[index]];
+  }
+  return pool.slice(0, 16);
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const songs = new Map();
+  for (const line of songsInput.value.split(/\r?\n/)) {
+    const song = line.trim();
+    if (song) songs.set(song.toLocaleLowerCase(), song);
+  }
+  if (songs.size < 16) {
+    status.textContent = 'Добавьте минимум 16 разных песен.';
+    return;
+  }
+
+  const playlist = [...songs.values()];
+  const layouts = new Set();
+  const batch = document.createDocumentFragment();
+  for (let number = 1; number <= countInput.valueAsNumber; number++) {
+    let layout, key;
+    do {
+      layout = draw(playlist);
+      key = JSON.stringify(layout);
+    } while (layouts.has(key));
+    layouts.add(key);
+
+    const card = document.createElement('article');
+    card.className = 'card';
+    const title = document.createElement('h2');
+    title.textContent = 'Музыкальное лото · ' + number;
+    const rule = document.createElement('p');
+    rule.textContent = 'Отмечайте прозвучавшие песни. Закройте горизонтальный ряд и скажите «Лото!»';
+    const grid = document.createElement('ul');
+    for (const song of layout) {
+      const cell = document.createElement('li');
+      cell.textContent = song;
+      grid.append(cell);
+    }
+    card.append(title, rule, grid);
+    batch.append(card);
+  }
+  cards.replaceChildren(batch);
+  status.textContent = 'Карточек готово: ' + layouts.size;
+  printButton.disabled = false;
+});
+form.addEventListener('input', () => {
+  cards.replaceChildren();
+  status.textContent = '';
+  printButton.disabled = true;
+});
+printButton.addEventListener('click', () => window.print());
+form.requestSubmit();
+</script>
+</html>
