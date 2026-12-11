@@ -348,15 +348,19 @@ function initializeStage() {
     const configured = Number.isInteger(marker) && marker >= 0;
     const start = configured ? marker : 0;
     const hint = document.querySelector('#clipHint');
-    document.querySelector('#clipTitle').textContent = name + (id === 'fuMN34FeSL4' && !file ? ' · караоке' : '');
+    document.querySelector('#clipTitle').textContent = name;
     hint.textContent = 'Для этой песни ещё не указана секунда припева. Фрагмент начинается с начала файла или видео.';
-    hint.hidden = configured;
-    document.querySelector('#watch').href = 'https://www.youtube.com/watch?v=' + id + '&t=' + start + 's';
+    hint.hidden = configured || (id === 'fuMN34FeSL4' && !file);
+    const externalOnly = id === 'fuMN34FeSL4' && !file;
+    const watch = document.querySelector('#watch');
+    watch.textContent = externalOnly ? 'Открыть оригинал в Spotify' : 'Открыть на YouTube';
+    watch.href = externalOnly ? 'https://open.spotify.com/track/0p24EtuK24h0puuFcF0fdC' : 'https://www.youtube.com/watch?v=' + id + '&t=' + start + 's';
     document.querySelector('#markPlayed').disabled = played.has(index);
     document.querySelector('#skipTrack').hidden = played.has(index) || skipped.has(index);
     playbackStatus.textContent = file ? '' : 'YouTube может показать рекламу. Отметь песню сыгранной после фрагмента.';
     localPlayer.hidden = !file;
-    video.hidden = Boolean(file);
+    video.hidden = Boolean(file) || externalOnly;
+    if (externalOnly) playbackStatus.textContent = 'YouTube не разрешает встраивание этой песни. Открой оригинал в Spotify, подключи локальный файл или пропусти ноту.';
     clip.showModal();
     if (file) {
       localUrl = URL.createObjectURL(file);
@@ -372,7 +376,7 @@ function initializeStage() {
         });
       };
       localPlayer.src = localUrl;
-    } else {
+    } else if (!externalOnly) {
       const params = new URLSearchParams({start, end: start + 30, autoplay: 1, playsinline: 1});
       video.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
     }
