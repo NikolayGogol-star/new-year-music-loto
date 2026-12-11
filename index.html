@@ -57,6 +57,8 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
 #video { width: 100%; max-height: 63dvh; aspect-ratio: 16 / 9; border: 0; margin-top: 1rem; }
 #localFiles { width: auto; max-width: 100%; }
 #localPlayer { width: 100%; max-height: 60dvh; margin-top: 1rem; }
+#checkPlayers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+#checkResults { padding-left: 1.4em; }
 #timings { display: grid; gap: .5em; }
 .timing-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .7em; }
 .timing-row input { width: 5em; }
@@ -157,7 +159,7 @@ Noize MC — Из окна
     <input id="localFiles" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.ogg,.webm">
     Назови файлы по номеру ноты: 01.mp3, 02.mp4 и т. д. Файлы открываются только в этом браузере.</p>
     <p id="fileStatus" role="status"></p>
-    <div id="timings"></div>
+    <details><summary>Проверка видео YouTube</summary><button type="button" id="checkVideos">Проверить все видео</button><p id="checkStatus" role="status"></p><div id="checkPlayers"></div><ol id="checkResults"></ol></details><div id="timings"></div>
   </dialog>
 </section>
 <script>
@@ -230,14 +232,12 @@ form.addEventListener('input', () => {
 });
 printButton.addEventListener('click', () => window.print());
 form.requestSubmit();
-const tracks = [["Rammstein — Deutschland","NeQM1c-XCDc","hB7jYAhY0X0"],["Noize MC — Светлая полоса","ZmjbWNiQ6OI"],["Банд’Эрос — Про красивую жизнь","a2ENRguEy-g"],["50 Cent — In Da Club","5qm8PH4xAss"],["50 Cent, Snoop Dogg — P.I.M.P. (Snoop Dogg Remix)","mOcXwT4JRrs"],["Рушана — Теряюсь","xOivmt5EKFk"],["Леонид Агутин, DJ DANI WOO — Остров (Remix)","pPZK5uGNV5Q"],["Братья Грим — Кустурица","V9JPEkNV6sU"],["ABBA — Dancing Queen","xFrGuyw1V8s"],["Високосный год — Тихий огонек","4lHuosLvfEY"],["fun., Janelle Monáe — We Are Young","f_K_0SNaRk0"],["Муслим Магомаев, Олег Табаков — Серенада Трубадура","j_0ljsxop-g"],["Alphaville — Forever Young","FQ5vkgYPuJY"],["Daft Punk, Pharrell Williams, Nile Rodgers — Get Lucky (Radio Edit)","G1BtknM1N3A"],["Meshuggah — Demiurge","1DtDTj_4D_Q"],["ZOLOTO — непроизошло","wS9OoAeRgvE"],["By Индия — спектакль","OYOqsBRq6uA"],["МАЯК X — Украсть тебя","fplLSQrxGak"],["AC/DC — Highway to Hell","l482T0yNkeo"],["Валерий Меладзе — Текила-любовь","DA0zoBar_5I"],["Татьяна Буланова — Ясный мой свет","qg9rQ9Hz2yw"],["Монеточка — Нимфоманка","uha0fZGu-54"],["Дискотека Авария — Новогодняя","xviBEvbxgZ0"],["Нина Бродская — Звенит январская вьюга","tkIIRHnwQIc"],["Brenda Lee — Rockin’ Around the Christmas Tree","TFsZy9t-qDc"],["Лариса Долина — Три белых коня (из «Чародеев»)","Scp3d1nGwxA"],["Инна Маликова & Новые Самоцветы — Синий иней","HgNgPiG27qM"],["Эдуард Хиль — Зима","kCNdqgf_JC8"],["Валерий Сюткин, Light Jazz — А снег идёт","YWSA4ukoRkw"],["José Feliciano — Feliz Navidad","N8NcQzMQN_U"],["Людмила Гурченко — Пять минут","jH8HCdDcRjI","fFljkKrryD4"],["АИГЕЛ — Татарин","yQR_NLeXKtw"],["Смысловые Галлюцинации — Вечно молодой","go7_y20BE_M"],["Britney Spears — Toxic","LOZuxwVk7TU"],["Rihanna, JAY-Z — Umbrella","x_GqgW94eSg"],["Destiny’s Child — Survivor","Wmc8bQoL-J0"],["Queen — Don’t Stop Me Now (Remastered 2011)","oZN10yaHYyE"],["Мурат Насыров — Мальчик хочет в Тамбов","AA7LF2GjHMo"],["ABBA — Gimme! Gimme! Gimme! (A Man After Midnight)","txS8jis3hr4"],["ABBA — Voulez-Vous","0X2mn7Sk9lQ"],["Ray Charles — Hit the Road Jack","uSiHqxgE2d0"],["МакSим — Знаешь ли ты","Q8WJz-DmPVg"],["МакSим — Ветром стать","rtXg73r7eyE"],["t.A.T.u. — Я сошла с ума","dauqJKm5AL0"],["Корни — Ты узнаешь её","du-zWWpnZSw"],["Корни — 25-й этаж","2mo4FmxIac4"],["Quest Pistols — Ты так красива","fPUR9TFt7_M"],["Звери — До скорой встречи!","DF6W1XD25Dc"],["Город 312 — Останусь","4tVriTuoll8"],["Винтаж — Ева","oDSuwebHbKo"],["Земфира — ромашки","i5PA9DQMIPY"],["Валерий Меладзе — Иностранец","1v0nzSPDjkc"],["Noize MC — Грабли","UKxfpyYbh_4"],["Noize MC — Из окна","m0Ok9IBtG8Y"],["Би-2 — Скользкие улицы","z33pkvcbp2I"],["Би-2 — Молитва","xlL-j0AqT8s"]];
+const tracks = [["Rammstein — Deutschland","NeQM1c-XCDc","hB7jYAhY0X0"],["Noize MC — Светлая полоса","ZmjbWNiQ6OI"],["Банд’Эрос — Про красивую жизнь","a2ENRguEy-g"],["50 Cent — In Da Club","bykSx6ewuac"],["50 Cent, Snoop Dogg — P.I.M.P. (Snoop Dogg Remix)","mOcXwT4JRrs"],["Рушана — Теряюсь","xOivmt5EKFk"],["Леонид Агутин, DJ DANI WOO — Остров (Remix)","pPZK5uGNV5Q"],["Братья Грим — Кустурица","V9JPEkNV6sU"],["ABBA — Dancing Queen","xFrGuyw1V8s"],["Високосный год — Тихий огонек","4lHuosLvfEY"],["fun., Janelle Monáe — We Are Young","f_K_0SNaRk0"],["Муслим Магомаев, Олег Табаков — Серенада Трубадура","j_0ljsxop-g"],["Alphaville — Forever Young","oNjQXmoxiQ8"],["Daft Punk, Pharrell Williams, Nile Rodgers — Get Lucky (Radio Edit)","G1BtknM1N3A"],["Meshuggah — Demiurge","zg2076b5Lqc"],["ZOLOTO — непроизошло","wS9OoAeRgvE"],["By Индия — спектакль","PBmmEWU_3zo"],["МАЯК X — Украсть тебя","fplLSQrxGak"],["AC/DC — Highway to Hell","l482T0yNkeo"],["Валерий Меладзе — Текила-любовь","DA0zoBar_5I"],["Татьяна Буланова — Ясный мой свет","voD4XXHPxtQ"],["Монеточка — Нимфоманка","uha0fZGu-54"],["Дискотека Авария — Новогодняя","xviBEvbxgZ0"],["Нина Бродская — Звенит январская вьюга","tkIIRHnwQIc"],["Brenda Lee — Rockin’ Around the Christmas Tree","TFsZy9t-qDc"],["Лариса Долина — Три белых коня (из «Чародеев»)","Scp3d1nGwxA"],["Инна Маликова & Новые Самоцветы — Синий иней","HgNgPiG27qM"],["Эдуард Хиль — Зима","kCNdqgf_JC8"],["Валерий Сюткин, Light Jazz — А снег идёт","YWSA4ukoRkw"],["José Feliciano — Feliz Navidad","N8NcQzMQN_U"],["Людмила Гурченко — Пять минут","jH8HCdDcRjI","fFljkKrryD4"],["АИГЕЛ — Татарин","yQR_NLeXKtw"],["Смысловые Галлюцинации — Вечно молодой","go7_y20BE_M"],["Britney Spears — Toxic","LOZuxwVk7TU"],["Rihanna, JAY-Z — Umbrella","x_GqgW94eSg"],["Destiny’s Child — Survivor","Wmc8bQoL-J0"],["Queen — Don’t Stop Me Now (Remastered 2011)","oZN10yaHYyE"],["Мурат Насыров — Мальчик хочет в Тамбов","AA7LF2GjHMo"],["ABBA — Gimme! Gimme! Gimme! (A Man After Midnight)","txS8jis3hr4"],["ABBA — Voulez-Vous","0X2mn7Sk9lQ"],["Ray Charles — Hit the Road Jack","uSiHqxgE2d0"],["МакSим — Знаешь ли ты","Q8WJz-DmPVg"],["МакSим — Ветром стать","rtXg73r7eyE"],["t.A.T.u. — Я сошла с ума","dauqJKm5AL0"],["Корни — Ты узнаешь её","du-zWWpnZSw"],["Корни — 25-й этаж","2mo4FmxIac4"],["Quest Pistols — Ты так красива","fPUR9TFt7_M"],["Звери — До скорой встречи!","DF6W1XD25Dc"],["Город 312 — Останусь","4tVriTuoll8"],["Винтаж — Ева","oDSuwebHbKo"],["Земфира — ромашки","i5PA9DQMIPY"],["Валерий Меладзе — Иностранец","1v0nzSPDjkc"],["Noize MC — Грабли","UKxfpyYbh_4"],["Noize MC — Из окна","m0Ok9IBtG8Y"],["Би-2 — Скользкие улицы","z33pkvcbp2I"],["Би-2 — Молитва","xlL-j0AqT8s"]];
 const suggestedStarts = {
   "mOcXwT4JRrs": 3,
   "xFrGuyw1V8s": 87,
   "f_K_0SNaRk0": 48,
-  "FQ5vkgYPuJY": 58,
   "G1BtknM1N3A": 64,
-  "1DtDTj_4D_Q": 45,
   "l482T0yNkeo": 52,
   "N8NcQzMQN_U": 12,
   "x_GqgW94eSg": 55,
@@ -458,6 +458,81 @@ function initializeStage() {
     timings.append(row);
   });
 
+
+  const checkButton = document.querySelector('#checkVideos');
+  const checkStatus = document.querySelector('#checkStatus');
+  const checkResults = document.querySelector('#checkResults');
+  const checkPlayers = document.querySelector('#checkPlayers');
+  let youtubeReady;
+  function loadYouTubeApi() {
+    if (window.YT?.Player) return Promise.resolve();
+    if (!youtubeReady) youtubeReady = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const timer = setTimeout(() => reject(new Error('YouTube API timeout')), 10000);
+      window.onYouTubeIframeAPIReady = () => { clearTimeout(timer); resolve(); };
+      script.onerror = () => { clearTimeout(timer); reject(new Error('YouTube API error')); };
+      script.src = 'https://www.youtube.com/iframe_api';
+      document.head.append(script);
+    });
+    return youtubeReady;
+  }
+  function checkVideo(id) {
+    return new Promise(resolve => {
+      const wrapper = document.createElement('div');
+      const frame = document.createElement('iframe');
+      frame.title = 'Проверка ролика YouTube';
+      frame.allow = 'autoplay; encrypted-media';
+      frame.width = '200';
+      frame.height = '200';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      const params = new URLSearchParams({enablejsapi: 1, origin: location.origin, playsinline: 1});
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
+      wrapper.append(frame);
+      checkPlayers.append(wrapper);
+      const finish = result => {
+        clearTimeout(timeout);
+        wrapper.remove();
+        resolve(result);
+      };
+      const timeout = setTimeout(() => finish('Нет ответа'), 10000);
+      new YT.Player(frame, {events: {
+        onReady: ({target}) => { target.mute(); target.playVideo(); },
+        onStateChange: ({data}) => { if (data === YT.PlayerState.PLAYING) finish('Открылось'); },
+        onError: ({data}) => finish('Ошибка YouTube ' + data)
+      }});
+    });
+  }
+  checkButton.addEventListener('click', async () => {
+    checkButton.disabled = true;
+    checkResults.replaceChildren();
+    checkStatus.textContent = 'Подключаюсь к YouTube…';
+    try {
+      await loadYouTubeApi();
+      const pending = tracks.map(([name, id], index) => {
+        const row = document.createElement('li');
+        row.textContent = (index + 1) + '. ' + name + ' — ожидает проверки';
+        checkResults.append(row);
+        return {name, id, index, row};
+      });
+      let complete = 0;
+      let opened = 0;
+      async function run() {
+        for (let entry = pending.shift(); entry; entry = pending.shift()) {
+          const result = await checkVideo(entry.id);
+          entry.row.textContent = (entry.index + 1) + '. ' + entry.name + ' — ' + result;
+          complete++;
+          if (result === 'Открылось') opened++;
+          checkStatus.textContent = 'Проверено ' + complete + ' из ' + tracks.length + '. Открылось: ' + opened + '.';
+        }
+      }
+      await Promise.all(Array.from({length: 4}, run));
+    } catch (error) {
+      youtubeReady = undefined;
+      checkStatus.textContent = 'Не удалось запустить проверку YouTube.';
+    } finally {
+      checkButton.disabled = false;
+    }
+  });
   drawButton.addEventListener('click', draw);
   document.querySelector('#closeClip').addEventListener('click', () => clip.close());
   clip.addEventListener('close', () => {
