@@ -18,12 +18,15 @@ button { cursor: pointer; margin: 12px 8px 0 0; padding: 8px 16px; }
 .card p { margin: 0 0 12px; }
 ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid; border-left: 1px solid; }
 li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-right: 1px solid; border-bottom: 1px solid; text-align: center; overflow-wrap: anywhere; }
+#host { margin-block: 20px; }
+#host select { max-width: 100%; font: inherit; }
+#video { width: 100%; aspect-ratio: 16 / 9; border: 0; }
 @page { size: A4 portrait; margin: 12mm; }
 @media (max-width: 500px) { main { padding: 12px; } .card { padding: 8px; } li { font-size: 13px; } }
 @media print {
   body { background: white; color: black; }
   main { max-width: none; padding: 0; }
-  header, form { display: none; }
+  header, form, #host { display: none; }
   .card { break-inside: avoid; margin: 0 0 6mm; padding: 4mm; }
   li { min-height: 20mm; font-size: 10pt; }
 }
@@ -31,31 +34,58 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
 <main>
   <header><h1>Новогоднее музыкальное лото</h1></header>
   <form>
-    <label for="songs">Песни, по одной на строку (минимум 16 разных)</label>
-    <textarea id="songs" rows="8" required>ABBA — Happy New Year
-Wham! — Last Christmas
-Mariah Carey — All I Want for Christmas Is You
-Bobby Helms — Jingle Bell Rock
+    <label for="songs">Песни, по одной на строку (минимум 17 разных)</label>
+    <textarea id="songs" rows="8" required>Rammstein — Deutschland
+Noize MC — Светлая полоса
+Банд’Эрос — Про красивую жизнь
+50 Cent — In Da Club
+50 Cent, Snoop Dogg — P.I.M.P. (Snoop Dogg Remix)
+Рушана — Теряюсь
+Леонид Агутин, DJ DANI WOO — Остров (Remix)
+Братья Грим — Кустурица
+ABBA — Dancing Queen
+Високосный год — Тихий огонек
+fun., Janelle Monáe — We Are Young
+Муслим Магомаев, Олег Табаков — Серенада Трубадура
+Alphaville — Forever Young
+Daft Punk, Pharrell Williams, Nile Rodgers — Get Lucky (Radio Edit)
+Meshuggah — Demiurge
+ZOLOTO — непроизошло
+By Индия — спектакль
+МАЯК X — Украсть тебя
+AC/DC — Highway to Hell
+Валерий Меладзе — Текила-любовь
+Татьяна Буланова — Ясный мой свет
+Монеточка — Нимфоманка
+Дискотека Авария — Новогодняя
+Нина Бродская — Звенит январская вьюга
 Brenda Lee — Rockin’ Around the Christmas Tree
-Dean Martin — Let It Snow! Let It Snow! Let It Snow!
-Frank Sinatra — Jingle Bells
+Лариса Долина — Три белых коня (из «Чародеев»)
+Инна Маликова &amp; Новые Самоцветы — Синий иней
+Эдуард Хиль — Зима
+Валерий Сюткин, Light Jazz — А снег идёт
 José Feliciano — Feliz Navidad
-Chris Rea — Driving Home for Christmas
-Kelly Clarkson — Underneath the Tree
-Sia — Snowman
-Ariana Grande — Santa Tell Me
-The Ronettes — Sleigh Ride
-Andy Williams — It’s the Most Wonderful Time of the Year
-John Lennon &amp; Yoko Ono — Happy Xmas (War Is Over)
-Elton John — Step Into Christmas
-Paul McCartney — Wonderful Christmastime
-Darlene Love — Christmas (Baby Please Come Home)
-Kylie Minogue — Santa Baby
-Michael Bublé — It’s Beginning to Look a Lot Like Christmas</textarea>
+Людмила Гурченко — Пять минут
+АИГЕЛ — Татарин
+Смысловые Галлюцинации — Вечно молодой</textarea>
     <label>Число карточек <input id="count" type="number" min="1" max="100" value="8" required></label>
     <button>Сгенерировать</button><button type="button" id="print" disabled>Печать / PDF</button>
     <p id="status" role="status"></p>
   </form>
+<details id="host">
+    <summary>Пульт ведущего</summary>
+    <p>Выберите песню для проверки или вытягивайте по одной без повторов. Для каждой версии укажите начало припева в секундах. Плеер остановится через 30 секунд.</p>
+    <button id="nextSong">Следующая случайная песня</button>
+    <button id="resetDraw">Перемешать заново</button>
+    <p id="drawStatus" role="status"></p>
+    <label for="hostSong">Песня</label>
+    <select id="hostSong"></select>
+    <p><a id="watch" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a>
+    <a id="karaoke" target="_blank" rel="noopener noreferrer">Караоке</a></p>
+    <label>Начало припева, сек. <input id="chorus" type="number" min="0" step="1" placeholder="—"></label>
+    <button id="playClip" disabled>Включить 30 секунд</button>
+    <iframe id="video" title="Фрагмент песни" hidden allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </details>
   <section id="cards" aria-label="Карточки"></section>
 </main>
 <script>
@@ -82,19 +112,23 @@ form.addEventListener('submit', event => {
     const song = line.trim();
     if (song) songs.set(song.toLocaleLowerCase(), song);
   }
-  if (songs.size < 16) {
-    status.textContent = 'Добавьте минимум 16 разных песен.';
+  if (songs.size < 17) {
+    status.textContent = 'Добавьте минимум 17 разных песен.';
     return;
   }
 
   const playlist = [...songs.values()];
+  if (playlist.length === 17 && countInput.valueAsNumber > 17) {
+    status.textContent = 'Для 18 карточек и больше добавьте хотя бы 18 разных песен.';
+    return;
+  }
   const layouts = new Set();
   const batch = document.createDocumentFragment();
   for (let number = 1; number <= countInput.valueAsNumber; number++) {
     let layout, key;
     do {
       layout = draw(playlist);
-      key = JSON.stringify(layout);
+      key = JSON.stringify(layout.slice().sort());
     } while (layouts.has(key));
     layouts.add(key);
 
@@ -124,5 +158,74 @@ form.addEventListener('input', () => {
 });
 printButton.addEventListener('click', () => window.print());
 form.requestSubmit();
+const tracks = [["Rammstein — Deutschland","GRYdtfpow20"],["Noize MC — Светлая полоса","ZmjbWNiQ6OI"],["Банд’Эрос — Про красивую жизнь","a2ENRguEy-g"],["50 Cent — In Da Club","iFhRgDLWS8A"],["50 Cent, Snoop Dogg — P.I.M.P. (Snoop Dogg Remix)","mOcXwT4JRrs"],["Рушана — Теряюсь","xOivmt5EKFk"],["Леонид Агутин, DJ DANI WOO — Остров (Remix)","pPZK5uGNV5Q"],["Братья Грим — Кустурица","V9JPEkNV6sU"],["ABBA — Dancing Queen","xFrGuyw1V8s"],["Високосный год — Тихий огонек","4lHuosLvfEY"],["fun., Janelle Monáe — We Are Young","f_K_0SNaRk0"],["Муслим Магомаев, Олег Табаков — Серенада Трубадура","j_0ljsxop-g"],["Alphaville — Forever Young","FQ5vkgYPuJY"],["Daft Punk, Pharrell Williams, Nile Rodgers — Get Lucky (Radio Edit)","G1BtknM1N3A"],["Meshuggah — Demiurge","1DtDTj_4D_Q"],["ZOLOTO — непроизошло","wS9OoAeRgvE"],["By Индия — спектакль","OYOqsBRq6uA"],["МАЯК X — Украсть тебя","fplLSQrxGak"],["AC/DC — Highway to Hell","l482T0yNkeo"],["Валерий Меладзе — Текила-любовь","DA0zoBar_5I"],["Татьяна Буланова — Ясный мой свет","qg9rQ9Hz2yw"],["Монеточка — Нимфоманка","bfA2_1lu4mQ"],["Дискотека Авария — Новогодняя","xviBEvbxgZ0"],["Нина Бродская — Звенит январская вьюга","tkIIRHnwQIc"],["Brenda Lee — Rockin’ Around the Christmas Tree","HHg21StNxH"],["Лариса Долина — Три белых коня (из «Чародеев»)","Scp3d1nGwxA"],["Инна Маликова & Новые Самоцветы — Синий иней","HgNgPiG27qM"],["Эдуард Хиль — Зима","kCNdqgf_JC8"],["Валерий Сюткин, Light Jazz — А снег идёт","YWSA4ukoRkw"],["José Feliciano — Feliz Navidad","N8NcQzMQN_U"],["Людмила Гурченко — Пять минут","jH8HCdDcRjI","fFljkKrryD4"],["АИГЕЛ — Татарин","yQR_NLeXKtw"],["Смысловые Галлюцинации — Вечно молодой","go7_y20BE_M"]];
+const hostSong = document.querySelector('#hostSong');
+const chorus = document.querySelector('#chorus');
+const playClip = document.querySelector('#playClip');
+const watch = document.querySelector('#watch');
+const karaoke = document.querySelector('#karaoke');
+const video = document.querySelector('#video');
+const nextSong = document.querySelector('#nextSong');
+const drawStatus = document.querySelector('#drawStatus');
+const drawn = [];
+let starts = {};
+try { starts = JSON.parse(localStorage.getItem('loto-chorus-starts')) || {}; } catch {}
+
+tracks.forEach(([name], index) => hostSong.add(new Option(name, index)));
+
+function selectedTrack() {
+  return tracks[Number(hostSong.value)];
+}
+
+function updateStart() {
+  const [, id] = selectedTrack();
+  const start = chorus.valueAsNumber;
+  const ready = Number.isInteger(start) && start >= 0;
+  watch.href = 'https://www.youtube.com/watch?v=' + id + (ready ? '&t=' + start + 's' : '');
+  playClip.disabled = !ready;
+  if (ready) starts[id] = start;
+  else delete starts[id];
+  try { localStorage.setItem('loto-chorus-starts', JSON.stringify(starts)); } catch {}
+}
+
+function showTrack() {
+  const [, id, karaokeId] = selectedTrack();
+  video.hidden = true;
+  video.removeAttribute('src');
+  chorus.value = starts[id] ?? '';
+  karaoke.hidden = !karaokeId;
+  if (karaokeId) karaoke.href = 'https://www.youtube.com/watch?v=' + karaokeId;
+  updateStart();
+}
+
+function updateDrawStatus() {
+  drawStatus.textContent = 'Вытянуто песен: ' + drawn.length + ' из ' + tracks.length;
+  nextSong.disabled = drawn.length === tracks.length;
+}
+
+hostSong.addEventListener('change', showTrack);
+chorus.addEventListener('input', updateStart);
+nextSong.addEventListener('click', () => {
+  const remaining = tracks.map((_, index) => index).filter(index => !drawn.includes(index));
+  const next = remaining[Math.floor(Math.random() * remaining.length)];
+  drawn.push(next);
+  hostSong.value = next;
+  showTrack();
+  updateDrawStatus();
+});
+document.querySelector('#resetDraw').addEventListener('click', () => {
+  drawn.length = 0;
+  showTrack();
+  updateDrawStatus();
+});
+playClip.addEventListener('click', () => {
+  const [, id] = selectedTrack();
+  const start = chorus.valueAsNumber;
+  const params = new URLSearchParams({start, end: start + 30, autoplay: 1, playsinline: 1});
+  video.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
+  video.hidden = false;
+});
+showTrack();
+updateDrawStatus();
 </script>
 </html>
