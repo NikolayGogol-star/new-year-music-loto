@@ -262,7 +262,8 @@ function initializeStage() {
   const status = document.querySelector('#stageStatus');
   const clip = document.querySelector('#clipDialog');
   const setup = document.querySelector('#setupDialog');
-  const video = document.querySelector('#video');
+  let video = document.querySelector('#video');
+  let preparedVideo;
   const localPlayer = document.querySelector('#localPlayer');
   const playbackStatus = document.querySelector('#playbackStatus');
   const localFiles = new Map();
@@ -309,6 +310,7 @@ function initializeStage() {
     if (rolling || selected !== null || !remaining.length) return;
     const choose = () => remaining[Math.floor(Math.random() * remaining.length)];
     const winner = choose();
+    prepareVideo(winner);
     rolling = true;
     number.classList.remove('landed');
     render();
@@ -339,6 +341,41 @@ function initializeStage() {
     return Object.hasOwn(starts, id) ? starts[id] : suggestedStarts[id];
   }
 
+  function videoUrl(id, start, autoplay) {
+    const params = new URLSearchParams({start, end: start + 30, autoplay, playsinline: 1});
+    if (!autoplay) {
+      params.set('enablejsapi', '1');
+      params.set('origin', location.origin);
+    }
+    return 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
+  }
+
+  function clearVideo() {
+    preparedVideo = undefined;
+    if (!video.hasAttribute('src')) return;
+    const empty = video.cloneNode(false);
+    empty.removeAttribute('src');
+    video.replaceWith(empty);
+    video = empty;
+  }
+
+  function prepareVideo(index) {
+    const [, id] = tracks[index];
+    if (!window.YT?.Player || id === 'fuMN34FeSL4' || localFiles.has(index)) return;
+    clearVideo();
+    const start = startFor(id) ?? 0;
+    const pending = {index, start, ready: false};
+    preparedVideo = pending;
+    video.src = videoUrl(id, start, 0);
+    pending.player = new YT.Player(video, {events: {
+      onReady: ({target}) => {
+        if (preparedVideo !== pending) return;
+        pending.ready = true;
+        if (activeTrack === index && clip.open) target.playVideo();
+      }
+    }});
+  }
+
   function openClip(index) {
     if (rolling) return;
     const [name, id] = tracks[index];
@@ -361,6 +398,9 @@ function initializeStage() {
     localPlayer.hidden = !file;
     video.hidden = Boolean(file) || externalOnly;
     if (externalOnly) playbackStatus.textContent = 'YouTube не разрешает встраивание этой песни. Открой оригинал в Spotify, подключи локальный файл или пропусти ноту.';
+    const prepared = !file && !externalOnly &&
+      preparedVideo?.index === index && preparedVideo.start === start ? preparedVideo : undefined;
+    if (!prepared) clearVideo();
     clip.showModal();
     if (file) {
       localUrl = URL.createObjectURL(file);
@@ -377,8 +417,8 @@ function initializeStage() {
       };
       localPlayer.src = localUrl;
     } else if (!externalOnly) {
-      const params = new URLSearchParams({start, end: start + 30, autoplay: 1, playsinline: 1});
-      video.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
+      if (prepared?.ready) prepared.player.playVideo();
+      else if (!prepared) video.src = videoUrl(id, start, 1);
     }
   }
 
@@ -535,11 +575,12 @@ function initializeStage() {
       checkButton.disabled = false;
     }
   });
+  loadYouTubeApi().catch(() => { youtubeReady = undefined; });
   drawButton.addEventListener('click', draw);
   document.querySelector('#closeClip').addEventListener('click', () => clip.close());
   clip.addEventListener('close', () => {
     activeTrack = null;
-    video.removeAttribute('src');
+    clearVideo();
     localPlayer.onloadedmetadata = null;
     if (localUrl) {
       localPlayer.pause();
@@ -553,6 +594,7 @@ function initializeStage() {
   document.querySelector('#closeSetup').addEventListener('click', () => setup.close());
   document.querySelector('#restart').addEventListener('click', () => {
     if (rolling || !confirm('Начать заново и снова открыть все ноты?')) return;
+    clearVideo();
     played.clear();
     skipped.clear();
     selected = null;
