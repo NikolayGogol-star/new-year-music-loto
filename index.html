@@ -36,10 +36,34 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
   background: #0d1628;
 }
 .stage-play {
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   padding: clamp(16px, 2vw, 32px) var(--stage-gutter);
   background: linear-gradient(90deg, transparent 10%, #07102136 30%, #07102135 78%, transparent),
-    #0d1628 url("stage-winter-focused.jpg") center center / cover no-repeat;
+    #0d1628 url("stage-winter-plaza.jpg") center center / cover no-repeat;
+}
+.stage-umka {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  bottom: -1.6vh;
+  left: -.7vw;
+  width: min(23vw, 46vh);
+  height: auto;
+  pointer-events: none;
+  clip-path: polygon(
+    10% 47%, 12% 41%, 17% 36%, 21% 34%, 26% 32%, 30% 33%,
+    34% 29%, 34% 23%, 36% 20%, 39% 17%, 45% 16%, 49% 13%,
+    53% 11%, 58% 10%, 60% 7%, 63% 8%, 68% 11%, 71% 15%,
+    74% 17%, 78% 18%, 81% 23%, 80% 30%, 83% 34%, 84% 39%,
+    82% 45%, 81% 48%, 80% 52%, 77% 55%, 74% 56%, 74% 61%,
+    72% 65%, 74% 69%, 73% 73%, 71% 76%, 67% 78%, 64% 79%,
+    61% 81%, 57% 81%, 54% 84%, 51% 87%, 47% 88%, 44% 88%,
+    42% 86%, 38% 85%, 35% 83%, 32% 80%, 30% 77%, 28% 74%,
+    24% 73%, 19% 73%, 16% 70%, 15% 66%, 13% 62%, 13% 57%,
+    14% 53%, 12% 51%
+  );
 }
 body:has(#stage:not([hidden])) { background: #0d1628; }
 #stage h1 {
@@ -49,6 +73,7 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
   text-shadow: 0 3px 20px #000b;
 }
 #stage h1 em { font-family: "Marck Script", "Snell Roundhand", Georgia, cursive; color: var(--gold); }
+.stage-sparkle { display: inline-block; vertical-align: top; font-size: .29em; color: #ffe6a0; text-shadow: 0 0 14px #ffa951, 0 0 6px #ffa951; }
 .stage-subtitle {
   display: flex;
   align-items: center;
@@ -115,7 +140,7 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
   align-items: center;
   justify-content: center;
   justify-self: center;
-  width: min(100%, 8.5vh, 84px);
+  width: min(100%, 8.7vh, 92px);
   aspect-ratio: 1;
   min-width: 0;
   padding: 0;
@@ -123,7 +148,8 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
   border: 2px solid #ffc66a;
   border-radius: 50%;
   background: radial-gradient(circle, #131017ee 40%, #21181aeb 75%, #7a481d);
-  box-shadow: 0 0 10px #ffae5268, inset 0 0 9px #ffa94c61;
+  box-shadow: 0 0 13px #ffae5282, inset 0 0 10px #ffa94c76;
+  background-image: radial-gradient(ellipse at 29% 14%, #ffc46c66, transparent 39%), radial-gradient(circle, #131017ee 40%, #21181aeb 75%, #7a481d);
   font: bold clamp(.83rem, 2.8vh, 1.75rem)/.98 Georgia, serif;
   font-variant-numeric: tabular-nums;
 }
@@ -150,7 +176,14 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
 .timing-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .7em; }
 .timing-row input { width: 5em; }
 @media (min-width: 1000px) {
-  #noteBoard { width: min(58vw, 1120px); }
+  .stage-umka { display: block; }
+  #noteBoard {
+    position: relative;
+    left: calc(50% + 5vw);
+    width: min(71vw, 1470px);
+    margin-inline: 0;
+    transform: translateX(-50%);
+  }
 }
 @media (max-width: 760px) {
   #stage { --stage-gutter: 16px; }
@@ -244,7 +277,8 @@ Bobby Helms — Jingle Bell Rock
 <section id="stage" hidden aria-label="Пульт ведущего">
   <div class="stage-play">
     <div class="stage-top"><a href="?">← Карточки</a><button type="button" id="fullscreen">На весь экран</button></div>
-    <h1>Музыкальное <em>лото</em></h1>
+    <img class="stage-umka" src="umka-original.png" alt="">
+    <h1>Музыкальное <em>лото</em><span class="stage-sparkle" aria-hidden="true">✦</span></h1>
     <p class="stage-subtitle">Новогодняя игра</p>
     <div class="draw-panel">
       <div id="number" aria-hidden="true">♪</div>
