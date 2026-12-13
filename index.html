@@ -274,6 +274,36 @@ function initializeStage() {
   const skipped = new Set();
   let selected = null;
   let rolling = false;
+
+  const gameKey = 'loto-game-progress-v1';
+  const trackIndex = new Map(tracks.map(([name], index) => [name, index]));
+  try {
+    const savedGame = JSON.parse(localStorage.getItem(gameKey));
+    if (savedGame) {
+      for (const [names, group] of [[savedGame.played, played], [savedGame.skipped, skipped]]) {
+        if (!Array.isArray(names)) continue;
+        for (const name of names) {
+          if (trackIndex.has(name)) group.add(trackIndex.get(name));
+        }
+      }
+      const savedSelection = trackIndex.get(savedGame.selected);
+      if (savedSelection !== undefined && !played.has(savedSelection) && !skipped.has(savedSelection)) {
+        selected = savedSelection;
+        number.textContent = selected + 1;
+      }
+    }
+  } catch {}
+
+  function saveGame() {
+    try {
+      localStorage.setItem(gameKey, JSON.stringify({
+        played: [...played].map(index => tracks[index][0]),
+        skipped: [...skipped].map(index => tracks[index][0]),
+        selected: selected === null ? null : tracks[selected][0]
+      }));
+    } catch {}
+  }
+
   let starts = {};
   try { starts = JSON.parse(localStorage.getItem('loto-chorus-starts')) || {}; } catch {}
 
@@ -291,6 +321,7 @@ function initializeStage() {
   });
 
   function render() {
+    saveGame();
     notes.forEach((note, index) => {
       const used = played.has(index);
       const omitted = skipped.has(index);
