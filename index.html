@@ -159,6 +159,10 @@ Noize MC — Из окна
     <input id="localFiles" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.ogg,.webm">
     Назови файлы по номеру ноты: 01.mp3, 02.mp4 и т. д. Файлы открываются только в этом браузере.</p>
     <p id="fileStatus" role="status"></p>
+    <button type="button" id="exportTimings">Экспорт таймкодов</button>
+    <button type="button" id="importTimings">Импорт таймкодов</button>
+    <input id="timingFile" type="file" accept=".json,application/json" hidden>
+    <p id="timingTransferStatus" role="status"></p>
     <details><summary>Проверка видео YouTube</summary><button type="button" id="checkVideos">Проверить все видео</button><p id="checkStatus" role="status"></p><div id="checkPlayers"></div><ol id="checkResults"></ol></details><div id="timings"></div>
   </dialog>
 </section>
@@ -531,6 +535,60 @@ function initializeStage() {
     timings.append(row);
   });
 
+
+  const timingFile = document.querySelector('#timingFile');
+  const transferStatus = document.querySelector('#timingTransferStatus');
+
+  document.querySelector('#exportTimings').addEventListener('click', () => {
+    const timings = Object.fromEntries(tracks.map(([, id]) => [id, startFor(id) ?? null]));
+    const data = JSON.stringify({version: 1, timings}, null, 2);
+    const url = URL.createObjectURL(new Blob([data], {type: 'application/json'}));
+    const download = document.createElement('a');
+    download.href = url;
+    download.download = 'music-loto-timings.json';
+    setup.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.querySelector('#importTimings').addEventListener('click', () => timingFile.click());
+  timingFile.addEventListener('change', async () => {
+    const file = timingFile.files[0];
+    timingFile.value = '';
+    if (!file) return;
+    try {
+      const {version, timings} = JSON.parse(await file.text());
+      if (version !== 1 || !timings || typeof timings !== 'object' || Array.isArray(timings) ||
+          Object.values(timings).some(value => value !== null && (!Number.isSafeInteger(value) || value < 0))) {
+        throw new Error('Invalid timings');
+      }
+      const updated = {...starts};
+      let imported = 0;
+      tracks.forEach(([, id]) => {
+        if (!Object.hasOwn(timings, id)) return;
+        updated[id] = timings[id];
+        imported++;
+      });
+      if (!imported) {
+        transferStatus.textContent = 'В файле нет таймкодов для роликов из этой игры.';
+        return;
+      }
+      try {
+        localStorage.setItem('loto-chorus-starts', JSON.stringify(updated));
+      } catch {
+        transferStatus.textContent = 'Браузер не смог сохранить таймкоды.';
+        return;
+      }
+      starts = updated;
+      tracks.forEach(([, id], index) => {
+        document.querySelector('#start-' + index).value = startFor(id) ?? '';
+      });
+      transferStatus.textContent = 'Импортировано настроек: ' + imported + '.';
+    } catch {
+      transferStatus.textContent = 'Выбери JSON-файл, экспортированный из музыкального лото.';
+    }
+  });
 
   const checkButton = document.querySelector('#checkVideos');
   const checkStatus = document.querySelector('#checkStatus');
