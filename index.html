@@ -31,11 +31,15 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
 
 #stage {
   --gold: #ffc96f;
-  min-height: 100dvh;
-  padding: clamp(16px, 2vw, 32px) max(24px, calc((100vw - 1260px) / 2));
+  --stage-gutter: max(24px, calc((100vw - 1260px) / 2));
   color: #fff3dc;
+  background: #0d1628;
+}
+.stage-play {
+  min-height: 100dvh;
+  padding: clamp(16px, 2vw, 32px) var(--stage-gutter);
   background: linear-gradient(90deg, transparent 10%, #07102136 30%, #07102135 78%, transparent),
-    #0d1628 url("stage-winter-centered.jpg") center center / cover no-repeat;
+    #0d1628 url("stage-winter-focused.jpg") center center / cover no-repeat;
 }
 body:has(#stage:not([hidden])) { background: #0d1628; }
 #stage h1 {
@@ -76,7 +80,8 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
 .stage-top a { text-decoration: none; font-weight: 650; }
 .stage-top a:hover { text-decoration: underline; }
 .dialog-bar { flex-wrap: wrap; }
-.stage-bottom { margin-top: clamp(14px, 2.5vh, 30px); flex-wrap: wrap; }
+.stage-bottom { padding: 18px var(--stage-gutter) 26px; flex-wrap: wrap; }
+:fullscreen .stage-bottom { display: none; }
 .draw-panel { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); margin-block: .8rem 1.05rem; }
 #number {
   display: grid;
@@ -148,7 +153,8 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
   #noteBoard { width: min(58vw, 1120px); }
 }
 @media (max-width: 760px) {
-  #stage { padding: 16px; background-position: 63% center; }
+  #stage { --stage-gutter: 16px; }
+  .stage-play { background-position: 63% center; }
   #noteBoard { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   #stage .note { width: min(100%, 55px); font-size: clamp(.82rem, 3.2vw, 1.24rem); }
 }
@@ -236,14 +242,16 @@ Bobby Helms — Jingle Bell Rock
   <section id="cards" aria-label="Карточки"></section>
 </main>
 <section id="stage" hidden aria-label="Пульт ведущего">
-  <div class="stage-top"><a href="?">← Карточки</a><button type="button" id="fullscreen">На весь экран</button></div>
-  <h1>Музыкальное <em>лото</em></h1>
-  <p class="stage-subtitle">Новогодняя игра</p>
-  <div class="draw-panel">
-    <div id="number" aria-hidden="true">♪</div>
-    <div class="draw-actions"><button type="button" id="draw">Выбрать случайную ноту</button><p id="stageStatus" role="status"></p></div>
+  <div class="stage-play">
+    <div class="stage-top"><a href="?">← Карточки</a><button type="button" id="fullscreen">На весь экран</button></div>
+    <h1>Музыкальное <em>лото</em></h1>
+    <p class="stage-subtitle">Новогодняя игра</p>
+    <div class="draw-panel">
+      <div id="number" aria-hidden="true">♪</div>
+      <div class="draw-actions"><button type="button" id="draw">Выбрать случайную ноту</button><p id="stageStatus" role="status"></p></div>
+    </div>
+    <div id="noteBoard" aria-label="Песни"></div>
   </div>
-  <div id="noteBoard" aria-label="Песни"></div>
   <div class="stage-bottom"><button type="button" id="restart">Начать заново</button><button type="button" id="configure">Настроить фрагменты</button></div>
   <dialog id="clipDialog">
     <div class="dialog-bar"><h2 id="clipTitle"></h2><button type="button" id="closeClip">Закрыть</button></div>
