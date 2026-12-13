@@ -462,7 +462,11 @@ function initializeStage() {
     icon.textContent = ['♪', '♫', '♩'][index % 3];
     icon.setAttribute('aria-hidden', 'true');
     note.append(icon, String(index + 1));
-    note.addEventListener('click', () => openClip(index));
+    note.addEventListener('click', () => {
+      enableGameAudio();
+      playGameTone(660, 0, .06, .04);
+      openClip(index);
+    });
     board.append(note);
     return note;
   });
@@ -483,11 +487,38 @@ function initializeStage() {
     status.textContent = selected === null ? count : count + ' Открой ноту ' + (selected + 1) + '.';
   }
 
+  let gameAudio;
+
+  function enableGameAudio() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    try {
+      if (!gameAudio) gameAudio = new Audio();
+      if (gameAudio.state !== 'running') gameAudio.resume().catch(() => {});
+    } catch {}
+  }
+
+  function playGameTone(frequency, delay, duration, volume, type = 'sine') {
+    if (gameAudio?.state !== 'running') return;
+    const start = gameAudio.currentTime + delay;
+    const oscillator = gameAudio.createOscillator();
+    const gain = gameAudio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    oscillator.connect(gain).connect(gameAudio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration);
+  }
+
   function draw() {
     const remaining = tracks.map((_, index) => index).filter(index => !played.has(index) && !skipped.has(index));
     if (rolling || selected !== null || !remaining.length) return;
     const choose = () => remaining[Math.floor(Math.random() * remaining.length)];
     const winner = choose();
+    enableGameAudio();
     prepareVideo(winner);
     rolling = true;
     number.classList.remove('landed');
@@ -504,9 +535,12 @@ function initializeStage() {
         rolling = false;
         render();
         notes[winner].focus();
+        playGameTone(784, 0, .13, .075);
+        playGameTone(1175, .075, .19, .06);
         return;
       }
       last = choose();
+      playGameTone(430 + (step % 4) * 55, 0, .038, .046, 'triangle');
       number.textContent = last + 1;
       notes[last].classList.add('rolling');
       step += 1;
