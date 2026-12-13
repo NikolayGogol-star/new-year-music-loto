@@ -35,7 +35,7 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
   padding: clamp(16px, 2vw, 32px) max(24px, calc((100vw - 1260px) / 2));
   color: #fff3dc;
   background: linear-gradient(90deg, transparent 10%, #07102136 30%, #07102135 78%, transparent),
-    #0d1628 url("stage-winter.jpg") center center / cover no-repeat;
+    #0d1628 url("stage-winter-sharp.jpg") center center / cover no-repeat;
 }
 body:has(#stage:not([hidden])) { background: #0d1628; }
 #stage h1 {
@@ -143,6 +143,11 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
 #timings { display: grid; gap: .5em; }
 .timing-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .7em; }
 .timing-row input { width: 5em; }
+@media (min-width: 1000px) {
+  #noteBoard, .draw-panel {
+    margin-left: max(0px, calc(28vw - max(24px, (100vw - 1260px) / 2)));
+  }
+}
 @media (max-width: 760px) {
   #stage { padding: 16px; background-position: 63% center; }
   #noteBoard { grid-template-columns: repeat(8, minmax(0, 1fr)); margin-left: 0; }
