@@ -7,7 +7,20 @@
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; background: #e9eee9; color: #173c31; font: 16px system-ui, sans-serif; }
-main { max-width: 800px; margin: auto; padding: 24px; }
+main { max-width: 850px; margin: auto; padding: 24px; }
+.cards-intro { margin-block: 0 1.25rem; }
+.cards-intro h1 { margin-bottom: .35rem; }
+.cards-intro p { margin-block: .45rem; }
+.card-rules { padding: 16px 20px; border: 1px solid #bacbc1; border-radius: 12px; background: #f7faf8; }
+.card-rules h2 { margin: 0; font-size: 1.2rem; }
+.card-rules ol { margin: .6rem 0 0; padding-left: 1.4rem; }
+.card-rules li { display: list-item; min-height: 0; padding: .18rem 0; border: 0; text-align: left; }
+.cards-form { padding-block-start: 1rem; }
+.cards-form details { margin-top: .8rem; }
+.cards-form details label { margin-top: .6rem; }
+.cards-form summary { cursor: pointer; }
+#openStage { margin: .5rem 0 0; }
+#openStage a { color: inherit; font-weight: 650; }
 h1, h2 { font-family: Georgia, serif; }
 label, textarea { display: block; }
 textarea { width: 100%; margin: 8px 0 16px; }
@@ -181,9 +194,27 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
 
 </style>
 <main>
-  <header><h1>Новогоднее музыкальное лото</h1></header>
-  <form>
-    <label for="songs">Песни, по одной на строку (минимум 22 разных)</label>
+  <header class="cards-intro">
+    <h1>Карточки для музыкального лото</h1>
+    <p>Укажи количество игроков и распечатай по одной карточке на человека. В каждой карточке три горизонтальных ряда по семь разных песен.</p>
+    <p id="openStage"><a href="?host=1">Открыть пульт ведущего →</a></p>
+  </header>
+  <header class="card-rules">
+    <h2>Как играть</h2>
+    <p>Ведущий включает фрагменты песен, а игроки отмечают прозвучавшие песни на своих карточках. Когда закроешь нужное количество рядов, скажи «Лото!» и покажи карточку ведущему.</p>
+    <ol>
+      <li><strong>Первый приз</strong> получает тот, кто первым закроет один горизонтальный ряд.</li>
+      <li><strong>Второй приз</strong> получает тот, кто первым закроет любые два горизонтальных ряда на своей карточке.</li>
+      <li><strong>Главный приз</strong> получает тот, кто первым закроет все три ряда. На этом игра заканчивается.</li>
+    </ol>
+  </header>
+  <form class="cards-form">
+    <label>Количество игроков <input id="count" type="number" min="1" max="100" value="8" required></label>
+    <button>Сгенерировать карточки</button><button type="button" id="print" disabled>Распечатать / сохранить PDF</button>
+    <p id="status" role="status"></p>
+    <details>
+      <summary>Список песен для карточек</summary>
+      <label for="songs">Вводи по одной песне на строку. Нужно минимум 22 разных песни.</label>
     <textarea id="songs" rows="8" required>Rammstein — Deutschland
 Noize MC — Светлая полоса
 Банд’Эрос — Про красивую жизнь
@@ -254,11 +285,8 @@ Bobby Helms — Jingle Bell Rock
 FEDUK — Хлопья летят наверх
 Eagles — Hotel California (2013 Remaster)
 Bill Withers — Ain't No Sunshine</textarea>
-    <label>Число карточек <input id="count" type="number" min="1" max="100" value="8" required></label>
-    <button>Сгенерировать</button><button type="button" id="print" disabled>Печать / PDF</button>
-    <p id="status" role="status"></p>
+    </details>
   </form>
-<p id="openStage"><a href="?host=1">Открыть пульт ведущего</a></p>
   <section id="cards" aria-label="Карточки"></section>
 </main>
 <section id="stage" hidden aria-label="Пульт ведущего">
@@ -354,7 +382,7 @@ form.addEventListener('submit', event => {
     const title = document.createElement('h2');
     title.textContent = 'Музыкальное лото · ' + number;
     const rule = document.createElement('p');
-    rule.textContent = 'Отмечайте прозвучавшие песни. Закройте горизонтальный ряд из 7 песен и скажите «Лото!»';
+    rule.textContent = 'Отмечайте прозвучавшие песни. Скажите «Лото!», когда закроете 1, 2 или 3 горизонтальных ряда. За каждый этап приз получает первый игрок. Три ряда завершают игру.';
     const grid = document.createElement('ul');
     for (const song of layout) {
       const cell = document.createElement('li');
