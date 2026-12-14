@@ -38,8 +38,8 @@ li { display: grid; place-items: center; min-height: 65px; padding: 6px; border-
 .stage-play {
   min-height: 100dvh;
   padding: clamp(16px, 2vw, 32px) var(--stage-gutter);
-  background: linear-gradient(90deg, transparent 10%, #07102136 30%, #07102135 78%, transparent),
-    #0d1628 url("stage-winter-umka.jpg") center center / cover no-repeat;
+  background: linear-gradient(90deg, transparent 11%, #0710211f 31%, #0710211f 78%, transparent),
+    #0d1628 url("stage-winter-reference.jpg") center center / cover no-repeat;
 }
 body:has(#stage:not([hidden])) { background: #0d1628; }
 #stage h1 {
@@ -152,10 +152,12 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
 .timing-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .7em; }
 .timing-row input { width: 5em; }
 @media (min-width: 1000px) {
-  .stage-play {
-    background-position: center, right center;
-    background-size: auto, max(113%, 193dvh) auto;
-  }
+  #stage { --stage-gutter: 13.4vw; }
+  .stage-play { padding-block-start: 2.7vh; }
+  #stage h1 { font-size: clamp(2.4rem, 5.3vw, 8.7vh); }
+  .stage-subtitle { width: min(39vw, 680px); }
+  .draw-panel { margin-block: 1.4vh 2vh; }
+  #stage .note { width: min(100%, 8vh); }
   #noteBoard {
     position: relative;
     left: calc(50% + 5vw);
