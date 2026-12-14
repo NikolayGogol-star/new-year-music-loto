@@ -152,6 +152,10 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
 .timing-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .7em; }
 .timing-row input { width: 5em; }
 @media (min-width: 1000px) {
+  .stage-play {
+    background-position: center, right center;
+    background-size: auto, max(113%, 193dvh) auto;
+  }
   #noteBoard {
     position: relative;
     left: calc(50% + 5vw);
