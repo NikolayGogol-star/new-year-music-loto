@@ -96,6 +96,8 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
 .dialog-bar { flex-wrap: wrap; }
 .stage-bottom { padding: 18px var(--stage-gutter) 26px; flex-wrap: wrap; }
 :fullscreen .stage-bottom { display: none; }
+:fullscreen .stage-top a { display: none; }
+#stage #fullscreen { margin-inline-start: auto; }
 .draw-panel { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); margin-block: .8rem 1.05rem; }
 #number {
   display: grid;
