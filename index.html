@@ -483,6 +483,7 @@ function initializeStage() {
   const skipped = new Set();
   let selected = null;
   let rolling = false;
+  let autoOpenTimer;
 
   const gameKey = 'loto-game-progress-v1';
   const trackIndex = new Map(tracks.map(([name], index) => [name, index]));
@@ -546,7 +547,7 @@ function initializeStage() {
     });
     drawButton.disabled = rolling || played.size + skipped.size === tracks.length || selected !== null;
     const count = 'Сыграно ' + played.size + ' из ' + tracks.length + '.' + (skipped.size ? ' Пропущено: ' + skipped.size + '.' : '');
-    status.textContent = selected === null ? count : count + ' Открой ноту ' + (selected + 1) + '.';
+    status.textContent = selected === null ? count : count + ' Выпала нота ' + (selected + 1) + '.';
   }
 
   let gameAudio;
@@ -599,6 +600,9 @@ function initializeStage() {
         notes[winner].focus();
         playGameTone(784, 0, .13, .075);
         playGameTone(1175, .075, .19, .06);
+        autoOpenTimer = setTimeout(() => {
+          if (selected === winner && !clip.open && !setup.open) openClip(winner);
+        }, 420);
         return;
       }
       last = choose();
@@ -653,6 +657,7 @@ function initializeStage() {
 
   function openClip(index) {
     if (rolling) return;
+    clearTimeout(autoOpenTimer);
     const [name, id] = tracks[index];
     const file = localFiles.get(index);
     activeTrack = index;
@@ -987,6 +992,7 @@ function initializeStage() {
     clearVideo();
     played.clear();
     skipped.clear();
+    clearTimeout(autoOpenTimer);
     selected = null;
     number.textContent = '♪';
     number.classList.remove('landed');
