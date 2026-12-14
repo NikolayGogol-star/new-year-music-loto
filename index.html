@@ -312,13 +312,9 @@ Bill Withers — Ain't No Sunshine</textarea>
   <dialog id="setupDialog">
     <div class="dialog-bar"><h2>Начало фрагментов</h2><button type="button" id="closeSetup">Готово</button></div>
     <p>Укажи секунду припева или кульминации для выбранного видео. Часть секунд уже заполнена по синхронным текстам. Если версия на YouTube отличается, поправь секунду здесь. Настройки сохраняются в этом браузере. Длительность фрагмента — 30 секунд.</p>
-    <p><label for="localFiles">Файлы для игры без рекламы</label>
-    <input id="localFiles" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.ogg,.webm">
-    Назови файлы по номеру ноты: 01.mp3, 02.mp4 и т. д. Файлы открываются только в этом браузере.</p>
-    <p id="fileStatus" role="status"></p>
-    <details class="track-editor">
-      <summary>Заменить песню в этом браузере</summary>
-      <p>Выбери ноту, введи название и ссылку на YouTube. После сохранения страница обновится.</p>
+    <details class="track-editor" open>
+      <summary>Заменить песню по ссылке YouTube</summary>
+      <p>Выбери ноту, введи название и ссылку на YouTube. Замена сохранится в этом браузере.</p>
       <label>Нота <select id="replacementSlot"></select></label>
       <label>Исполнитель и название <input id="replacementName" type="text"></label>
       <label>Ссылка на YouTube <input id="replacementUrl" type="url"></label>
@@ -331,6 +327,13 @@ Bill Withers — Ain't No Sunshine</textarea>
     <input id="timingFile" type="file" accept=".json,application/json" hidden>
     <p id="timingTransferStatus" role="status"></p>
     <details><summary>Проверка видео YouTube</summary><button type="button" id="checkVideos">Проверить все видео</button><p id="checkStatus" role="status"></p><div id="checkPlayers"></div><ol id="checkResults"></ol></details><div id="timings"></div>
+    <details class="track-editor">
+      <summary>Локальные файлы для игры без рекламы</summary>
+      <p>Если у тебя есть свои аудио или видео, назови файлы по номеру ноты, например 01.mp3 или 02.mp4. Выбранные файлы доступны в этой вкладке.</p>
+      <label for="localFiles">Выбрать локальные файлы</label>
+      <input id="localFiles" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.ogg,.webm">
+      <p id="fileStatus" role="status"></p>
+    </details>
   </dialog>
 </section>
 <script>
