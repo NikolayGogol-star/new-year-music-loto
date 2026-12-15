@@ -93,6 +93,8 @@ body:has(#stage:not([hidden])) { background: #0d1628; }
 .stage-top, .stage-bottom, .dialog-bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .stage-top a { text-decoration: none; font-weight: 650; }
 .stage-top a:hover { text-decoration: underline; }
+.stage-top > div { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+#backgroundToggle[aria-pressed="true"] { background: #ffd17a; color: #141626; }
 .dialog-bar { flex-wrap: wrap; }
 .stage-bottom { padding: 18px var(--stage-gutter) 26px; flex-wrap: wrap; }
 :fullscreen .stage-bottom { display: none; }
@@ -293,7 +295,7 @@ Bill Withers — Ain't No Sunshine</textarea>
 </main>
 <section id="stage" hidden aria-label="Пульт ведущего">
   <div class="stage-play">
-    <div class="stage-top"><a href="?">← Карточки</a><button type="button" id="fullscreen">На весь экран</button></div>
+    <div class="stage-top"><a href="?">← Карточки</a><div><button type="button" id="backgroundToggle" aria-pressed="false">Фоновая музыка</button> <button type="button" id="fullscreen">На весь экран</button></div></div>
     <h1>Музыкальное <em>лото</em><span class="stage-sparkle" aria-hidden="true">✦</span></h1>
     <p class="stage-subtitle">Новогодняя игра</p>
     <div class="draw-panel">
@@ -628,6 +630,28 @@ function initializeStage() {
   }
 
   let gameAudio;
+  const backgroundToggle = document.querySelector('#backgroundToggle');
+  const backgroundMusic = new Audio('https://zvukogram.com/mp3/cats/2924/groove-master_89482.mp3');
+  backgroundMusic.loop = true;
+  backgroundMusic.volume = 0.18;
+  let backgroundEnabled = true;
+  let backgroundStarted = false;
+
+  function syncBackgroundMusic() {
+    backgroundToggle.setAttribute('aria-pressed', String(backgroundEnabled && backgroundStarted));
+    if (backgroundEnabled && backgroundStarted && !clip.open && !setup.open && !document.hidden) {
+      backgroundMusic.play()?.catch(() => {});
+    } else {
+      backgroundMusic.pause();
+    }
+  }
+
+  backgroundToggle.addEventListener('click', () => {
+    backgroundEnabled = !backgroundStarted || !backgroundEnabled;
+    backgroundStarted = true;
+    syncBackgroundMusic();
+  });
+  document.addEventListener('visibilitychange', syncBackgroundMusic);
 
   function enableGameAudio() {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -659,6 +683,8 @@ function initializeStage() {
     const choose = () => remaining[Math.floor(Math.random() * remaining.length)];
     const winner = choose();
     enableGameAudio();
+    backgroundStarted = true;
+    syncBackgroundMusic();
     prepareVideo(winner);
     rolling = true;
     number.classList.remove('landed');
@@ -783,6 +809,7 @@ function initializeStage() {
     if (!prepared) clearVideo();
     video.title = name;
     clip.showModal();
+    syncBackgroundMusic();
     if (file) {
       localUrl = URL.createObjectURL(file);
       endAt = start + 30;
@@ -1113,8 +1140,13 @@ function initializeStage() {
       URL.revokeObjectURL(localUrl);
       localUrl = undefined;
     }
+    syncBackgroundMusic();
   });
-  document.querySelector('#configure').addEventListener('click', () => setup.showModal());
+  document.querySelector('#configure').addEventListener('click', () => {
+    setup.showModal();
+    syncBackgroundMusic();
+  });
+  setup.addEventListener('close', syncBackgroundMusic);
   document.querySelector('#closeSetup').addEventListener('click', () => setup.close());
   document.querySelector('#restart').addEventListener('click', () => {
     if (rolling || !confirm('Начать заново и снова открыть все ноты?')) return;
@@ -1130,6 +1162,8 @@ function initializeStage() {
   const fullscreen = document.querySelector('#fullscreen');
   fullscreen.hidden = !document.fullscreenEnabled;
   fullscreen.addEventListener('click', async () => {
+    backgroundStarted = true;
+    syncBackgroundMusic();
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
