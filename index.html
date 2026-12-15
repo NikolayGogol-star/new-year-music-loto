@@ -635,11 +635,9 @@ function initializeStage() {
   backgroundMusic.loop = true;
   backgroundMusic.volume = 0.18;
   let backgroundEnabled = true;
-  let backgroundStarted = false;
 
   function syncBackgroundMusic() {
-    backgroundToggle.setAttribute('aria-pressed', String(backgroundEnabled && backgroundStarted));
-    if (backgroundEnabled && backgroundStarted && !clip.open && !setup.open && !document.hidden) {
+    if (backgroundEnabled && !clip.open && !setup.open && !document.hidden) {
       backgroundMusic.play()?.catch(() => {});
     } else {
       backgroundMusic.pause();
@@ -647,11 +645,16 @@ function initializeStage() {
   }
 
   backgroundToggle.addEventListener('click', () => {
-    backgroundEnabled = !backgroundStarted || !backgroundEnabled;
-    backgroundStarted = true;
+    backgroundEnabled = backgroundMusic.paused;
     syncBackgroundMusic();
   });
+  backgroundMusic.addEventListener('playing', () => backgroundToggle.setAttribute('aria-pressed', 'true'));
+  backgroundMusic.addEventListener('pause', () => backgroundToggle.setAttribute('aria-pressed', 'false'));
   document.addEventListener('visibilitychange', syncBackgroundMusic);
+  document.addEventListener('click', event => {
+    if (!backgroundToggle.contains(event.target) && backgroundMusic.paused) syncBackgroundMusic();
+  }, true);
+  syncBackgroundMusic();
 
   function enableGameAudio() {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -683,7 +686,6 @@ function initializeStage() {
     const choose = () => remaining[Math.floor(Math.random() * remaining.length)];
     const winner = choose();
     enableGameAudio();
-    backgroundStarted = true;
     syncBackgroundMusic();
     prepareVideo(winner);
     rolling = true;
@@ -1162,7 +1164,6 @@ function initializeStage() {
   const fullscreen = document.querySelector('#fullscreen');
   fullscreen.hidden = !document.fullscreenEnabled;
   fullscreen.addEventListener('click', async () => {
-    backgroundStarted = true;
     syncBackgroundMusic();
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
